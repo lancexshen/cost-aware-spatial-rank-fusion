@@ -24,7 +24,8 @@ These commands read the included outcomes. They require neither a MATLAB install
 | Which single subset has the highest training mean? | `cardinality.csv` | KCore + CI2 + Bridge, 62.54% |
 | What happens to two-source gains? | `pairs.csv`, `tau_comparison.csv` | 31 positive pairs in training, 26 in testing, 21 in both |
 | How much of the remaining headroom is recovered? | `headroom.csv` | 19.43% in training at p = 1.4 and 32.56% in testing at p = 0.4 |
-| How do the seven aggregation rules compare? | `aggregation_rules.csv`, `borda_run_differences.csv` | Mean effects from 60.32% to 62.01% |
+| How do the seven aggregation rules compare? | `aggregation_rules.csv` | Table 2, all-source Borda 60.93%, integrated AUC 1.133 |
+| How does selecting sources change the training mean? | `borda_selection.csv` | One fixed subset 62.54% (+2.63%), a subset per radius and exponent 64.58% (+5.99%) |
 
 The retrospective oracle takes the maximum effect at each observed condition. The fixed strategy selects the best aggregate and single source separately on the training networks for each radius and exponent, averaging over all positive budgets. It keeps both choices fixed for testing. Each network carries equal weight. Relative gains use the ratio of means. A difference in proportions multiplied by 100 is expressed in percentage points. The grid contains repeated measurements of the same networks.
 
@@ -42,9 +43,11 @@ The retrospective oracle takes the maximum effect at each observed condition. Th
 
 ### Differences between archived runs
 
-The rule comparison and the full subset sweep give different all-source Borda counts in 4 of 2,640 positive-budget training conditions. They give 60.92459% and 60.93388% respectively. The analysis preserves both series and exports the four rows. Use the rule archive for Table 2 and the subset archive for the cardinality curve. The largest difference occurs for Manchester at radius 0.005, exponent 1 and budget 0.3.
+Table 2 and Figure 9(d) use the same all-source Borda results from the subset sweep (column 4095 of each training network's `phi` array). The six other Table 2 rows use the rule comparison runs. The AUC calculation includes the zero-budget endpoint. Differences from Borda are calculated before rounding.
 
-A new calculation of Kendall tau-b on occupied circles also differs slightly from the values printed in Figure S1. Both versions are available. The analysis reports the results with each and lists the differences. Both reproduce a training R² of 0.773 and a correlation of 0.712 with held-out gains at three decimal places.
+The independent rule run and the full subset sweep differ in 4 of 2,640 positive-budget conditions for all-source Borda. Their means are 60.92459% and 60.93388%, respectively. The largest difference occurs for Manchester at radius 0.005, exponent 1 and budget 0.3. Both archives are unchanged. The analysis writes the separate rule comparison to `aggregation_rules_archive.csv` and the four differing counts to `borda_run_differences.csv`. The ranking of the seven rules is the same with either series.
+
+The reported range of mean pairwise Kendall tau-b follows Figure S1(b), from 0.200 for EC and Br to 0.887 for CC and HC. Recomputing these values on occupied circles gives the same two extreme pairs, with means of 0.199163 and 0.887334. The analysis reports both versions and lists the differences. Both reproduce a training R² of 0.773 and a correlation of 0.712 with held-out gains at three decimal places.
 
 ## Simulation code
 
@@ -79,4 +82,4 @@ The repository distributes the synthetic inputs, derived research data and sourc
 
 At radius 0.005 the MATLAB reference reproduced the stored counts for six selected strategy columns (1, 12, 13, 298, 923 and 4095) on BA circular and Sioux Falls. The Sioux Falls comparison also matched the greedy and seven-rule runs. The MEX evaluator matched all 4,095 Paris columns at that radius.
 
-A separate replay of the four differing all-source cases matched the subset run for both Manchester cells and Chile Power, and the rule run for US Fiber. Another US Fiber condition also differed from both archives. The source of the variation is unresolved. Treat the reported statistics as summaries of the identified archives. The checks do not establish bit-for-bit repeatability of every simulation.
+For the four differing counts, replays with one, two and eight MATLAB threads matched the subset sweep in both Manchester cases and the Chile Power case. For US Fiber at radius 0.015, exponent 0.8 and budget 0.2, the two-thread run gave 83 and the eight-thread run gave 84. Replacing only the subgraph centrality votes in the two-thread run with their eight-thread counterparts reproduced the change. At budget 0.4 the one-thread result differed from both archives. The historical discrepancies for Manchester and Chile Power remain unexplained. These checks do not establish bit-for-bit repeatability of every simulation.

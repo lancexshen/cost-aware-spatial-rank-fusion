@@ -30,6 +30,14 @@ def integrated(x):
     return trapezoid(trapezoid(x, dx=0.1, axis=-1), dx=0.2, axis=-1)
 
 
+def rule_table(values):
+    # network, radius, exponent, budget, rule
+    effect = 100 * values[:, :, :, 1:].mean(axis=(0, 1, 2, 3))
+    area = integrated(values.transpose(0, 1, 4, 2, 3)).mean(axis=(0, 1))
+    return pd.DataFrame(dict(rule=RULES, effect_pct=effect, auc=area,
+                             difference_vs_borda_pp=effect-effect[0]))
+
+
 def outcomes():
     grid = read("supplement/grid.csv")
     pairs = read("effects.csv")
@@ -37,6 +45,8 @@ def outcomes():
     assert not grid.duplicated(["network", "R", "p", "alpha"]).any()
     assert not pairs.duplicated(["network", "R", "p", "alpha"]).any()
     train = np.zeros((4, 11, 10, 4095))
+    assert LABELS[-1] == "+".join(LABELS[:12]) and RULES[0] == "Borda"
+    subset_borda = []
     test = {}
     rules, differences, summary, auc = [], [], [], []
     for row in read("networks.csv").itertuples():
@@ -68,6 +78,7 @@ def outcomes():
             np.testing.assert_array_equal(q.single_max, single[:, :, 1:].ravel())
         if group == "train":
             train += pos / count / 6
+            subset_borda.append(raw[..., -1] / count)
             z = loadmat(DATA / "rules" / (n + ".mat"))["rules"]
             assert z.shape == (4, 11, 11, 7) and z.max() <= count
             rules.append(z / count)
@@ -92,10 +103,24 @@ def outcomes():
     print(means.round(6).to_string())
     assert len(test) == 3 and len(rules) == 6
     z = np.stack(rules)
-    tab = pd.DataFrame(dict(rule=RULES, effect_pct=100*z[:, :, :, 1:].mean((0,1,2,3)),
-                            auc=integrated(z.transpose(0,1,4,2,3)).mean((0,1))))
+    # Preserve the independent run for comparison. Use all 12 sources from
+    # the subset sweep for Borda in both Table 2 and Figure 9(d).
+    archive = rule_table(z)
+    write(archive, "aggregation_rules_archive.csv")
+    z[..., 0] = np.stack(subset_borda)
+    tab = rule_table(z)
+    np.testing.assert_array_equal(archive.effect_pct.argsort(), tab.effect_pct.argsort())
+    np.testing.assert_allclose(tab.effect_pct[0], 100 * train[..., -1].mean(), atol=1e-11, rtol=0)
+    print("Table 2 (all-source Borda from the subset sweep):")
     print(tab.round(5).to_string(index=False))
     write(tab, "aggregation_rules.csv")
+    # Select on the mean over networks and positive budgets in each block.
+    by_rp = train[..., 12:].mean(axis=2)
+    selection = np.array([tab.effect_pct[0], 100 * by_rp.mean(axis=(0, 1)).max(),
+                          100 * by_rp.max(axis=-1).mean()])
+    write(dict(selection=["all_sources", "fixed_subset", "radius_exponent"],
+               effect_pct=selection, relative_gain_pct=100 * (selection / selection[0] - 1)),
+          "borda_selection.csv")
     diff = pd.DataFrame(differences, columns=["network", "R", "p", "alpha", "rules_run", "subset_run"])
     print("All-source Borda differences between the two runs:")
     print(diff.to_string(index=False))
@@ -180,7 +205,7 @@ def complementarity(train, test):
     tau = agreement[cols].mean().to_numpy()
     x = np.column_stack([np.ones(66),gap,1-tau])
     fitted = x @ np.linalg.lstsq(x,g,rcond=None)[0]
-    print("Kendall range", tau.min(), tau.max(), "r with disagreement", np.corrcoef(g,1-tau)[0,1])
+    print("Recomputed Kendall range", tau.min(), tau.max(), "r with disagreement", np.corrcoef(g,1-tau)[0,1])
     print("OLS train R²", 1-np.sum((fitted-g)**2)/np.sum((g-g.mean())**2),
           "test r using train features",np.corrcoef(fitted,gt)[0,1])
     write(dict(pair=LABELS[12:78], gap_pp=gap, tau_b=tau, train_pp=g,
@@ -188,6 +213,8 @@ def complementarity(train, test):
     displayed = read("supplement/s1_display.csv")
     assert displayed.pair.tolist() == LABELS[12:78]
     paper_tau = displayed.tau_b.to_numpy()
+    print("Figure S1 Kendall range:", displayed.pair.iloc[paper_tau.argmin()], paper_tau.min(),
+          "to", displayed.pair.iloc[paper_tau.argmax()], paper_tau.max())
     paper_x = np.column_stack([np.ones(66),gap,1-paper_tau])
     paper_fit = paper_x @ np.linalg.lstsq(paper_x,g,rcond=None)[0]
     print("Using S1 labels: training r with disagreement, R², test r",
