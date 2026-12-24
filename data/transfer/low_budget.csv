@@ -1,0 +1,7 @@
+plan,network,n,R,p,alpha,single,combo,single_count,borda_count,single_pct,borda_pct,gain_pp,relative_pct
+Radius_P,Paris,335,0.01,0.4,0.1,Participation,KCore+CI2+Bridge,4,13,1.194029851,3.880597015,2.686567164,225
+Radius_P,Paris,335,0.015,0.4,0.1,Participation,BC+KCore+CI2+Bridge,3,13,0.8955223881,3.880597015,2.985074627,333.3333333
+Radius_P,Seoul,869,0.01,0.4,0.1,Participation,KCore+CI2+Bridge,46,49,5.293440736,5.638665132,0.3452243959,6.52173913
+Radius_P,Seoul,869,0.015,0.4,0.1,Participation,BC+KCore+CI2+Bridge,38,49,4.372842348,5.638665132,1.265822785,28.94736842
+Radius_P,Minnesota,2640,0.01,0.4,0.1,Participation,KCore+CI2+Bridge,699,1746,26.47727273,66.13636364,39.65909091,149.7854077
+Radius_P,Minnesota,2640,0.015,0.4,0.1,Participation,BC+KCore+CI2+Bridge,336,1166,12.72727273,44.16666667,31.43939394,247.0238095

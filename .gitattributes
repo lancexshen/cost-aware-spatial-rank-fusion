@@ -1,0 +1,5 @@
+*.mat binary
+*.csv -text
+*.m text eol=lf
+*.py text eol=lf
+*.cpp text eol=lf
