@@ -29,9 +29,7 @@ Counts below refer to the simple undirected networks used for simulation. For di
 
 **Chile Power and US Air.** Use the Chilean `with_tap` variant and its longitude and latitude columns. For US Air, the JSON file has zero-based node IDs and 2,101 directed links. Read longitude and latitude from each node's `tooltip` or divide the supplied x and y values by ten. Scale longitude and latitude separately to the unit interval for both networks.
 
-**US Fiber.** The archived map embeds the fiber routes in its HTML source. Search for `LatStart`, `LngStart`, `LatEnd` and `LngEnd` in the records labeled `Fiber`. These records remain readable even if the interactive map does not render. Deduplicate undirected routes, restrict endpoints to the contiguous United States and retain the largest connected component. The resulting 154 cities and 206 links match the source workbook. Map and workbook coordinates differ by less than 0.00001 degrees per axis.
-
-In the study's MAT input, the two Albany nodes (Georgia and New York) have their incident links exchanged relative to the map and workbook. The coordinate rows retain the workbook order. This changes the geographic endpoints of five edges while preserving the node and edge counts.
+**US Fiber.** The archived CenturyLink map embeds route records in its HTML source. In records labeled `Fiber`, the fields `LatStart`, `LngStart`, `LatEnd` and `LngEnd` give the endpoint coordinates. These records remain accessible even if the interactive map does not render. After duplicate undirected routes are removed and endpoints are restricted to the contiguous United States, the largest connected component of the archived map contains 154 cities and 206 links.
 
 ### Held-out networks
 
